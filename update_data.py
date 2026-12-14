@@ -1,8 +1,10 @@
 import yfinance as yf
 import pandas as pd
 import os
+from data_guard import clean_all
 
 # Config Paths
+QUALITY_LOG_PATH = "data_quality_log.csv"
 MW_ETF_PATH = "MW-ETF-22-May-2026-NoSilver.csv"
 GOLD_ETF_PATH = "gold_etf.csv"
 ETF_OUTPUT_PATH = "ETF_OHLCV.xlsx"
@@ -69,11 +71,20 @@ def fetch_data():
             print(f"  -> Failed: {e}")
 
     if etf_data:
+        # Yahoo adjusts ETF splits inconsistently and sometimes returns bad bars:
+        # back-adjust unadjusted splits, drop bad ticks and stale history before saving.
+        etf_data, events = clean_all(etf_data, verbose=True)
+        if not events.empty:
+            events.to_csv(QUALITY_LOG_PATH, index=False)
+            recent = events[pd.to_datetime(events["date"]) >= pd.Timestamp.today() - pd.Timedelta(days=30)]
+            for _, e in recent.iterrows():
+                print(f"[DATA GUARD] {e['symbol']} {e['date']}: {e['kind']}"
+                      + (f" (factor {e['factor']:g})" if pd.notna(e['factor']) else ""))
         print(f"\n[INFO] Saving {len(etf_data)} ETFs to Excel...")
         with pd.ExcelWriter(ETF_OUTPUT_PATH, engine='openpyxl') as writer:
             for sym, df in etf_data.items():
                 df.to_excel(writer, sheet_name=sym[:31], index=False)
-        print(f"[SUCCESS] ETF Data saved to {ETF_OUTPUT_PATH}")
+        print(f"[SUCCESS] ETF Data saved to {ETF_OUTPUT_PATH} (repairs logged to {QUALITY_LOG_PATH})")
 
 if __name__ == "__main__":
     fetch_data()

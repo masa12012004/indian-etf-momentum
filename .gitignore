@@ -30,3 +30,9 @@ inputFiles/
 pdfOutput/
 backtest_csvs*/
 _backup*/
+
+# Committed research output — these are results, not local data.
+# The blanket *.csv / *.png rules above would otherwise hide them.
+!results/
+!results/*.csv
+!results/*.png

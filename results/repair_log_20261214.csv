@@ -1,0 +1,11 @@
+book,kind,symbol,date,qty,price,cash_change,note
+w/Conservative,duplicate_lot_reversed,PSUBNKBEES,2026-12-11,1496,108.88,163047.36,
+w/Conservative,split_sale_repaired,GOLDADD,2026-08-28,13100,15.36,180913.31,"factor 10, was 1310 sh"
+w/Conservative,split_sale_repaired,GOLDADD,2026-09-11,10,14.71,132.26,"factor 10, was 1 sh"
+w/Balanced,duplicate_lot_reversed,PHARMABEES,2026-12-11,1465,31.12,45636.39,
+w/Balanced,split_sale_repaired,GOLDADD,2026-08-28,8100,15.36,111862.43,"factor 10, was 810 sh"
+w/Balanced,split_sale_repaired,GOLDADD,2026-09-11,10,14.71,132.26,"factor 10, was 1 sh"
+w/Aggressive,duplicate_lot_reversed,NIFTYETF,2026-12-11,323,282.15,91225.58,
+w/Aggressive,split_sale_repaired,GOLDADD,2026-08-28,6500,15.36,89766.14,"factor 10, was 650 sh"
+w/Aggressive,split_sale_repaired,GOLDADD,2026-09-11,10,14.71,132.26,"factor 10, was 1 sh"
+biw/Aggressive,split_sale_repaired,PSUBANK,2026-07-17,10,84.14,756.5,"factor 10, was 1 sh"

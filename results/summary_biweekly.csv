@@ -1,0 +1,5 @@
+Portfolio,Initial Capital (₹),Final Value (₹),Total Return (%),CAGR (%),Annualised Volatility (%),Sharpe Ratio,Max Drawdown (%),Calmar Ratio,Win Rate (%),# Rebalance
+Conservative,1000000,1951454.16,95.15,21.05,12.37,1.297,-8.62,2.44,57.78,80
+Balanced,1000000,1808802.1,80.88,18.45,10.54,1.276,-7.37,2.5,61.11,77
+Aggressive,1000000,1751949.9,75.19,17.38,10.16,1.218,-7.67,2.27,65.56,84
+NIFTY 50 (Benchmark),1025302.963460815,1368746.43,33.5,8.6,11.34,0.318,-12.56,0.69,53.33,0

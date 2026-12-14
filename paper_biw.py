@@ -6,6 +6,7 @@ import sys
 import json
 import warnings
 warnings.filterwarnings('ignore')
+from data_guard import clean_all, reconcile_lots
 
 UPLOADS_DIR = "."
 ETF_PATH = "ETF_OHLCV.xlsx"
@@ -53,6 +54,7 @@ def load_data():
         sys.exit(1)
     nifty = pd.read_csv(NIFTY_PATH)
     etfs = pd.read_excel(ETF_PATH, sheet_name=None)
+    etfs, _ = clean_all(etfs, verbose=True)   # splits back-adjusted, bad ticks dropped
     return nifty, etfs
 
 def compute_metrics(eval_date, nifty_df, etf_dfs, aum_data):
@@ -160,7 +162,7 @@ def export_trades(trade_log, excel_name):
         try:
             existing_df = pd.read_excel(excel_name)
             combined_df = pd.concat([existing_df, df], ignore_index=True)
-            combined_df.drop_duplicates(subset=['Date Bought', 'Symbol', 'Date Sold'], keep='last', inplace=True)
+            combined_df.drop_duplicates(subset=['Date Bought', 'Symbol', 'Date Sold', 'Qty', 'Buy Price', 'Sell Price'], keep='last', inplace=True)
             combined_df.to_excel(excel_name, index=False)
         except Exception as e:
             df.to_excel(excel_name, index=False)
@@ -191,6 +193,10 @@ def main():
         EXCEL_OUTPUT = f"paperTrade_paper_biw_{ptype}.xlsx"
         
         state = master_state[ptype]
+        # Put stored lots on the cleaned file's share basis (ETF splits) before valuing anything.
+        for c in reconcile_lots(state, etfs, f"{STATE_FILE}:{ptype}"):
+            print(f"[SPLIT] {ptype} {c['symbol']} lot {c['lot_date']}: {c['old_qty']} -> {c['new_qty']} shares "
+                  f"@ {c['old_price']:.2f} -> {c['new_price']:.2f} (factor {c['factor']:g})")
         cash = state['cash']
         holdings = state['holdings']
         open_lots = state['open_lots']
@@ -252,7 +258,9 @@ def main():
         sells, buys = [], []
         scores_dict = scores.to_dict('index') if not scores.empty else {}
         
-        for sym in list(holdings.keys()) + targets:
+        # dict.fromkeys de-duplicates: a held ETF that is still a target must be evaluated once,
+        # otherwise its top-up/trim is queued and executed twice.
+        for sym in dict.fromkeys(list(holdings.keys()) + targets):
             sym_price = current_prices.get(sym)
             if sym_price is None:
                 df_sl = etfs.get(sym)

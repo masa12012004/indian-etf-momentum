@@ -6,6 +6,7 @@ import sys
 import matplotlib.pyplot as plt
 import warnings
 warnings.filterwarnings('ignore')
+from data_guard import clean_all
 
 # Config paths
 ETF_PATH = "ETF_OHLCV.xlsx"
@@ -64,6 +65,7 @@ def load_data():
     if os.path.exists(ETF_PATH):
         try: 
             etfs = pd.read_excel(ETF_PATH, sheet_name=None)
+            etfs, _ = clean_all(etfs, verbose=True)   # splits back-adjusted, bad ticks dropped
         except Exception as e: 
             print(f"[ERROR] Failed reading ETF_OHLCV.xlsx: {e}")
             sys.exit(1)
@@ -212,7 +214,8 @@ def run_backtest(start_date, end_date, initial_capital, ptype, nifty, etfs, eq, 
             sells, buys = [], []
             scores_dict = scores.to_dict('index') if not scores.empty else {}
             
-            for sym in list(holdings.keys()) + targets:
+            # dict.fromkeys de-duplicates: a held ETF that is still a target is evaluated once
+            for sym in dict.fromkeys(list(holdings.keys()) + targets):
                 sym_price = current_prices.get(sym) or get_price(etfs, sym, actual_date)
                 if sym_price == 0: continue
                 

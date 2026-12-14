@@ -9,7 +9,7 @@ warnings.filterwarnings('ignore')
 # Config paths
 ETF_PATH = "ETF_OHLCV.xlsx"
 NIFTY_PATH = "nifty50_ohlcv.csv"
-UPLOADS_DIR = "."
+UPLOADS_DIR = "/home/user/uploads"
 
 def get_evaluation_friday(dt):
     if pd.isna(dt): dt = datetime.date.today()
